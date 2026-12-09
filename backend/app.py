@@ -22,6 +22,21 @@ app.secret_key = SECRET_KEY
 CORS(app)
 
 analytics_engine = AnalyticsPipeline()
+_db_bootstrapped = False
+
+@app.before_request
+def ensure_db_ready():
+    global _db_bootstrapped
+    if _db_bootstrapped or app.config.get("TESTING"):
+        return
+    init_db()
+    conn = get_db_connection()
+    user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    conn.close()
+    if user_count == 0:
+        from backend.database.seeder import seed_database
+        seed_database()
+    _db_bootstrapped = True
 
 # Authentication Decorators
 def login_required(f):
