@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Dashboard | Smart Food Connect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="disclaimer-banner">
+    <strong>Driver Portal:</strong> Credits are posted to the ledger only after two-factor pickup and recipient handoff verification.
+  </div>
+
+  <header class="navbar">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <button type="button" class="icon-btn mobile-menu-btn" aria-label="Toggle navigation menu" onclick="toggleMobileSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <span>Smart Food Connect</span>
+      </a>
+      <span class="badge badge-yellow">Driver</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="notif-wrapper">
+        <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="notif-dot" class="notif-dot"></span>
+        </button>
+        <div id="notif-popover" class="notif-popover" role="region" aria-label="Notifications">
+          <div class="notif-popover-header">
+            <span>Notifications</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="markAllNotificationsRead()">Mark read</button>
+          </div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+
+      <span id="user-greeting" style="font-weight: 600; font-size: 0.84rem; color: var(--text-body);"></span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(true)"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar" aria-label="Driver navigation">
+      <div>
+        <div class="sidebar-section-label">Deliveries</div>
+        <ul class="sidebar-menu">
+          <li>
+            <button type="button" class="sidebar-link active" data-tab="jobs" onclick="switchTab('jobs', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <span>Available Jobs</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="active-job" onclick="switchTab('active-job', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>My Assignments</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="credits" onclick="switchTab('credits', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+              <span>Credit Ledger</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="reports" onclick="switchTab('reports', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Reports</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        Credit Rule: Base 10 + 2/km (max 50)
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- Compact Summary Strip -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Open Missions</div>
+          <div class="value" id="summary-open-jobs" style="color: var(--highlight-text);">0</div>
+          <div class="meta">Approved jobs awaiting driver</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Assignments</div>
+          <div class="value" id="summary-active-jobs" style="color: var(--highlight-text);">0</div>
+          <div class="meta">Assigned or in transit</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Completed Deliveries</div>
+          <div class="value" id="summary-completed-jobs" style="color: var(--primary);">0</div>
+          <div class="meta">Verified handoffs</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Earned Credits</div>
+          <div class="value" id="summary-credits" style="color: var(--primary);">0.0</div>
+          <div class="meta">Ledger balance</div>
+        </div>
+      </div>
+
+      <!-- JOBS TAB -->
+      <section id="tab-jobs">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Available Delivery Missions</h1>
+            <p class="page-subtitle">Provider-approved delivery requests ready for pickup assignment.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadAvailableJobs()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="jobs-error" class="alert-error" role="alert"></div>
+
+        <div id="jobs-container" class="grid-3">
+          <div class="card"><p style="color: var(--text-muted);">Loading available delivery assignments...</p></div>
+        </div>
+      </section>
+
+      <!-- ACTIVE ASSIGNMENT TAB -->
+      <section id="tab-active-job" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Assignments &amp; Verification</h1>
+            <p class="page-subtitle">Confirm pickup from the provider and handoff to the recipient using verification codes.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadMyDeliveries()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="deliveries-error" class="alert-error" role="alert"></div>
+
+        <div id="active-deliveries-container" class="grid-2" style="margin-bottom: 1.5rem;">
+          <div class="card"><p style="color: var(--text-muted);">Loading active deliveries...</p></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Completed Deliveries</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Delivery</th>
+                  <th>Item</th>
+                  <th>Route</th>
+                  <th>Distance</th>
+                  <th>Credits</th>
+                  <th>Delivered At</th>
+                </tr>
+              </thead>
+              <tbody id="completed-deliveries-table">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading delivery history...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CREDITS TAB -->
+      <section id="tab-credits" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Driver Credit Ledger</h1>
+            <p class="page-subtitle">Transparent credit awards posted upon verified delivery completion.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadDriverCredits()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="max-width: 780px;">
+          <div class="stat-card">
+            <div class="label">Total Earned Credits</div>
+            <div class="value" id="stat-driver-credits" style="color: var(--primary);">0.0</div>
+            <div class="meta">Cumulative verified awards</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Redemption Threshold</div>
+            <div class="value" id="stat-redemption-threshold">50.0</div>
+            <div class="meta">Minimum credits per request</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Payout Mode</div>
+            <div class="value" style="font-size: 1.05rem; color: var(--highlight-text); margin-top: 0.45rem;">Simulated Prototype</div>
+            <div class="meta">No external payout gateway connected</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Transaction Ledger</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="credit-ledger-table">
+                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading credit ledger...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Export Driver Ledgers</h1>
+            <p class="page-subtitle">Download documented history of your completed deliveries and credit awards.</p>
+          </div>
+        </div>
+        <div class="card" style="max-width: 460px;">
+          <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Credits &amp; Deliveries Audit</h2>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Exports your personal credit ledger transactions as CSV or PDF.</p>
+          <div style="display: flex; gap: 0.5rem;">
+            <a href="/api/reports/export?type=credits&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+            <a href="/api/reports/export?type=credits&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    let currentUser = null;
+
+    async function initDriverDashboard() {
+      const auth = await checkAuthSession();
+      if (!auth.authenticated || auth.user.role !== 'driver') {
+        window.location.href = '/login.html';
+        return;
+      }
+      currentUser = auth.user;
+      document.getElementById('user-greeting').innerText = `${currentUser.name} · ${auth.driver_profile?.vehicle_type || 'Driver'}`;
+      initNotificationsWidget(auth.unread_notifications || 0);
+      await Promise.all([loadAvailableJobs(), loadMyDeliveries(), loadDriverCredits()]);
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+      if (el) el.classList.add('active');
+      toggleMobileSidebar(true);
+      if (tabId === 'jobs') loadAvailableJobs();
+      if (tabId === 'active-job') loadMyDeliveries();
+      if (tabId === 'credits') loadDriverCredits();
+    }
+
+    function switchTabByName(tabId) {
+      const target = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+      switchTab(tabId, target);
+    }
+
+    async function loadAvailableJobs() {
+      const container = document.getElementById('jobs-container');
+      const errBox = document.getElementById('jobs-error');
+      errBox.style.display = 'none';
+      container.innerHTML = '<div class="card"><p style="color: var(--text-muted);">Loading available delivery assignments...</p></div>';
+
+      try {
+        const res = await fetch('/api/driver/available_jobs');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load jobs');
+
+        const jobs = data.available_jobs || [];
+        animateValue(document.getElementById('summary-open-jobs'), jobs.length);
+
+        if (jobs.length === 0) {
+          container.innerHTML = `<div class="card" style="grid-column: 1/-1; margin-bottom: 0;"><div class="empty-state"><div class="empty-state-title">No open deliveries available</div><div class="empty-state-desc" style="margin-bottom: 0;">Accepted provider delivery requests will appear here as soon as they are ready for pickup.</div></div></div>`;
+          return;
+        }
+
+        container.innerHTML = jobs.map(j => `
+          <div class="card card-interactive" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                ${renderStatusBadge('Driver Needed')}
+                <span class="num" style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">+${j.potential_credits} Credits</span>
+              </div>
+
+              <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">${escapeHtml(j.title)}</h2>
+              <p style="font-size: 0.82rem; color: var(--text-body); margin-bottom: 0.75rem;">
+                Cargo: <strong class="num">${j.requested_quantity} ${escapeHtml(j.unit)}</strong> · ${escapeHtml(formatCategoryLabel(j.category))}
+              </p>
+
+              <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); padding: 0.7rem; border-radius: var(--radius-md); font-size: 0.8rem; line-height: 1.55;">
+                <div><strong>Pickup:</strong> ${escapeHtml(j.provider_name || 'Provider')} (${escapeHtml(j.pickup_address || 'Address on file')})</div>
+                <div><strong>Dropoff:</strong> ${escapeHtml(j.buyer_name)} (${escapeHtml(j.dropoff_address || 'Address on file')})</div>
+                <div style="color: var(--text-muted); margin-top: 0.25rem;">Approx. straight-line distance: ${j.estimated_distance_km} km</div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="acceptJob(${j.request_id})">
+              Accept Delivery Mission
+            </button>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+        errBox.innerText = 'Error loading available deliveries: ' + e.message;
+        errBox.style.display = 'block';
+        container.innerHTML = '';
+      }
+    }
+
+    async function loadMyDeliveries() {
+      const activeContainer = document.getElementById('active-deliveries-container');
+      const completedTbody = document.getElementById('completed-deliveries-table');
+      const errBox = document.getElementById('deliveries-error');
+      errBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/driver/my_deliveries');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load assignments');
+
+        const deliveries = data.deliveries || [];
+        const active = deliveries.filter(d => ['Assigned', 'In Transit'].includes(d.delivery_status));
+        const completed = deliveries.filter(d => d.delivery_status === 'Completed');
+
+        animateValue(document.getElementById('summary-active-jobs'), active.length);
+        animateValue(document.getElementById('summary-completed-jobs'), completed.length);
+
+        if (active.length === 0) {
+          activeContainer.innerHTML = `<div class="card" style="grid-column: 1/-1; margin-bottom: 0;"><div class="empty-state"><div class="empty-state-title">No active delivery assignments</div><div class="empty-state-desc">Claim an open mission from Available Jobs to start a pickup and handoff.</div><button type="button" class="btn btn-sm btn-primary" onclick="switchTabByName('jobs')">View Available Jobs</button></div></div>`;
+        } else {
+          activeContainer.innerHTML = active.map(d => {
+            const isAssigned = d.delivery_status === 'Assigned';
+            const mappedStatus = isAssigned ? 'Driver Assigned' : 'Picked Up';
+            return `
+              <div class="card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem;">
+                  ${renderStatusBadge(d.delivery_status)}
+                  <span class="num" style="font-weight: 700; font-size: 0.82rem; color: var(--primary);">Delivery #${d.delivery_id} · Req #${d.request_id}</span>
+                </div>
+                <div style="margin-bottom: 0.75rem;">${renderStepProgress(mappedStatus, 'Delivery')}</div>
+
+                <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">${escapeHtml(d.title)} (${d.requested_quantity} ${escapeHtml(d.unit)})</h2>
+                <div style="font-size: 0.82rem; color: var(--text-body); margin-bottom: 0.85rem; line-height: 1.55;">
+                  <div><strong>Pickup:</strong> ${escapeHtml(d.provider_org_name || d.provider_name)} — ${escapeHtml(d.pickup_address || '')}</div>
+                  <div><strong>Dropoff:</strong> ${escapeHtml(d.buyer_org_name || d.buyer_name)} — ${escapeHtml(d.dropoff_address || '')}</div>
+                  <div style="color: var(--text-muted); margin-top: 0.2rem;">Est. Distance: ${d.estimated_distance_km} km · Reward: +${d.credits_awarded} credits</div>
+                </div>
+
+                <div class="grid-2" style="gap: 0.75rem;">
+                  <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); padding: 0.75rem; border-radius: var(--radius-md); ${!isAssigned ? 'opacity: 0.65;' : ''}">
+                    <label class="form-label" for="input-pickup-code-${d.delivery_id}" style="font-size: 0.78rem;">Step 1: Confirm Pickup</label>
+                    <input type="text" id="input-pickup-code-${d.delivery_id}" class="form-control" placeholder="Provider code" ${!isAssigned ? 'disabled' : ''}>
+                    <button type="button" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 0.5rem;" onclick="verifyPickup(${d.delivery_id})" ${!isAssigned ? 'disabled' : ''}>
+                      ${isAssigned ? 'Verify Pickup' : 'Pickup Confirmed'}
+                    </button>
+                  </div>
+
+                  <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); padding: 0.75rem; border-radius: var(--radius-md); ${isAssigned ? 'opacity: 0.65;' : ''}">
+                    <label class="form-label" for="input-delivery-code-${d.delivery_id}" style="font-size: 0.78rem;">Step 2: Confirm Handoff</label>
+                    <input type="text" id="input-delivery-code-${d.delivery_id}" class="form-control" placeholder="Recipient code" ${isAssigned ? 'disabled' : ''}>
+                    <button type="button" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 0.5rem;" onclick="verifyDelivery(${d.delivery_id})" ${isAssigned ? 'disabled' : ''}>
+                      Verify &amp; Earn Credits
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (completed.length === 0) {
+          completedTbody.innerHTML = '<tr><td colspan="6"><div class="empty-state" style="padding: 1.5rem;"><div class="empty-state-title">No completed deliveries yet</div><div class="empty-state-desc" style="margin-bottom: 0;">Verified deliveries will appear here once handoff is confirmed.</div></div></td></tr>';
+        } else {
+          completedTbody.innerHTML = completed.map(d => `
+            <tr>
+              <td class="num"><strong>#${d.delivery_id}</strong></td>
+              <td><strong>${escapeHtml(d.title)}</strong> (${d.requested_quantity} ${escapeHtml(d.unit)})</td>
+              <td style="font-size: 0.8rem;">${escapeHtml(d.provider_org_name || d.provider_name)} → ${escapeHtml(d.buyer_org_name || d.buyer_name)}</td>
+              <td class="num">${d.estimated_distance_km} km</td>
+              <td class="num"><strong style="color: var(--primary);">+${d.credits_awarded}</strong></td>
+              <td style="font-size: 0.8rem;">${d.delivered_at ? new Date(d.delivered_at).toLocaleString() : '—'}</td>
+            </tr>
+          `).join('');
+        }
+      } catch (e) {
+        console.error(e);
+        errBox.innerText = 'Error loading your assignments: ' + e.message;
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function loadDriverCredits() {
+      const tbody = document.getElementById('credit-ledger-table');
+      try {
+        const res = await fetch('/api/driver/credits');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load credits');
+
+        const totalCredits = Number(data.total_credits || 0);
+        animateValue(document.getElementById('stat-driver-credits'), totalCredits, '', '', 1);
+        animateValue(document.getElementById('summary-credits'), totalCredits, '', '', 1);
+        document.getElementById('stat-redemption-threshold').innerText = Number(data.redemption_threshold || 50).toFixed(1);
+
+        const ledger = data.ledger || [];
+        if (ledger.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state" style="padding: 1.5rem;"><div class="empty-state-title">No credit entries yet</div><div class="empty-state-desc" style="margin-bottom: 0;">Complete a verified delivery to earn credits in your ledger.</div></div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = ledger.map(entry => `
+          <tr>
+            <td>${new Date(entry.created_at).toLocaleString()}</td>
+            <td>${renderStatusBadge(entry.transaction_type)}</td>
+            <td class="num"><strong>${entry.transaction_type === 'REDEEMED' ? '-' : '+'}${entry.amount}</strong></td>
+            <td>${escapeHtml(entry.description)}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--danger);">Error loading ledger: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    async function acceptJob(reqId) {
+      try {
+        const res = await fetch('/api/driver/accept_job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request_id: reqId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showNotificationToast(data.error || 'Failed to accept job.', 'error');
+          await loadAvailableJobs();
+          return;
+        }
+        showNotificationToast("Mission accepted! Switched to My Assignments.");
+        await Promise.all([loadAvailableJobs(), loadMyDeliveries()]);
+        switchTabByName('active-job');
+      } catch (e) {
+        showNotificationToast("Failed to accept job: " + e.message, 'error');
+      }
+    }
+
+    async function verifyPickup(delivId) {
+      const input = document.getElementById(`input-pickup-code-${delivId}`);
+      const code = input ? input.value.trim() : '';
+      if (!code) { showNotificationToast("Please enter the provider pickup code.", 'error'); return; }
+
+      try {
+        const res = await fetch('/api/driver/confirm_pickup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delivery_id: delivId, pickup_code: code })
+        });
+        const data = await res.json();
+        if (!res.ok) { showNotificationToast(data.error || 'Verification failed.', 'error'); return; }
+        showNotificationToast("Pickup verified! Shipment is now in transit.");
+        await loadMyDeliveries();
+      } catch (e) {
+        showNotificationToast(e.message, 'error');
+      }
+    }
+
+    async function verifyDelivery(delivId) {
+      const input = document.getElementById(`input-delivery-code-${delivId}`);
+      const code = input ? input.value.trim() : '';
+      if (!code) { showNotificationToast("Please enter recipient delivery handoff code.", 'error'); return; }
+
+      try {
+        const res = await fetch('/api/driver/confirm_delivery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delivery_id: delivId, delivery_code: code })
+        });
+        const data = await res.json();
+        if (!res.ok) { showNotificationToast(data.error || 'Verification failed.', 'error'); return; }
+        showNotificationToast(`Handoff verified! ${data.credits_awarded} credits posted to your ledger.`);
+        await Promise.all([loadMyDeliveries(), loadDriverCredits()]);
+      } catch (e) {
+        showNotificationToast(e.message, 'error');
+      }
+    }
+
+    window.onload = initDriverDashboard;
+  </script>
+</body>
+</html>

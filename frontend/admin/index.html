@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Smart Food Connect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="disclaimer-banner">
+    <strong>Administrator Console:</strong> Platform analytics, account approvals, and read-only request monitoring on synthetic demonstration records.
+  </div>
+
+  <header class="navbar">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <button type="button" class="icon-btn mobile-menu-btn" aria-label="Toggle navigation menu" onclick="toggleMobileSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <span>Smart Food Connect</span>
+      </a>
+      <span class="badge badge-green">Administrator</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="notif-wrapper">
+        <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="notif-dot" class="notif-dot"></span>
+        </button>
+        <div id="notif-popover" class="notif-popover" role="region" aria-label="Notifications">
+          <div class="notif-popover-header">
+            <span>Notifications</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="markAllNotificationsRead()">Mark read</button>
+          </div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+
+      <span id="user-greeting" style="font-weight: 600; font-size: 0.84rem; color: var(--text-body);">Admin</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(true)"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar" aria-label="Administrator navigation">
+      <div>
+        <div class="sidebar-section-label">Governance</div>
+        <ul class="sidebar-menu">
+          <li>
+            <button type="button" class="sidebar-link active" data-tab="analytics" onclick="switchTab('analytics', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Platform Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="requests" onclick="switchTab('requests', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              <span>Requests Overview</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="approvals" onclick="switchTab('approvals', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>User Verification</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="reports" onclick="switchTab('reports', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Audit Reports</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-footer" id="engine-tag">
+        Engine: Initializing...
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- ANALYTICS TAB -->
+      <section id="tab-analytics">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Platform Analytics</h1>
+            <p class="page-subtitle" id="generated-engine-banner">Batch analytical overview across listings, requests, and driver credits.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadAdminAnalytics()">Recalculate</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">System Users</div>
+            <div class="value" id="stat-total-users">0</div>
+            <div class="meta">All registered roles</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Active Listings</div>
+            <div class="value" id="stat-active-listings">0</div>
+            <div class="meta">Available &amp; partially reserved</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Pending Requests</div>
+            <div class="value" id="stat-pending-requests" style="color: var(--highlight-text);">0</div>
+            <div class="meta">Awaiting provider decision</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Completed Transfers</div>
+            <div class="value" id="stat-completed-transfers" style="color: var(--primary);">0</div>
+            <div class="meta">Verified completions</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Credits Issued</div>
+            <div class="value" id="stat-credits-issued" style="color: var(--highlight-text);">0.0</div>
+            <div class="meta">Driver ledger awards</div>
+          </div>
+        </div>
+
+        <!-- Simple Restrained Charts -->
+        <div class="grid-2" style="margin-bottom: 1.25rem;">
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">Listings Quantity by Stream</div>
+            <div style="height: 250px;">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">Completed Transfers by Pathway</div>
+            <div style="height: 250px;">
+              <canvas id="recoveryChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5Vs of Big Data Card -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 0.75rem;">Academic Big Data Architecture (5Vs Mapping)</div>
+          <div class="grid-5" style="font-size: 0.8rem; color: var(--text-body);">
+            <div><strong style="color: var(--text-main);">Volume</strong><br>Generated prototype listings, multi-month sales, and audit logs.</div>
+            <div><strong style="color: var(--text-main);">Velocity</strong><br>Batch aggregation on local datasets (streaming scoped for cloud).</div>
+            <div><strong style="color: var(--text-main);">Variety</strong><br>Relational SQL orders, coordinates, and item time-series.</div>
+            <div><strong style="color: var(--text-main);">Veracity</strong><br>Two-code handoff verification and synthetic data disclosure.</div>
+            <div><strong style="color: var(--text-main);">Value</strong><br>Prep guidance and transparent recovery pathway tracking.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- READ-ONLY REQUESTS OVERVIEW TAB -->
+      <section id="tab-requests" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Requests Overview (Read-Only)</h1>
+            <p class="page-subtitle">Monitor requests across providers, buyers, and drivers. Listing providers manage acceptance and rejection directly.</p>
+          </div>
+          <div class="header-actions">
+            <select id="admin-request-filter" class="form-select" style="width: auto;" aria-label="Filter requests by status" onchange="loadAdminRequests()">
+              <option value="all">All Statuses</option>
+              <option value="Requested">Requested</option>
+              <option value="Driver Needed">Driver Needed</option>
+              <option value="Driver Assigned">Driver Assigned</option>
+              <option value="Ready for Pickup">Ready for Pickup</option>
+              <option value="Picked Up">Picked Up</option>
+              <option value="Completed">Completed</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" class="btn btn-outline" onclick="loadAdminRequests()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="admin-requests-error" class="alert-error" role="alert"></div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request</th>
+                  <th>Listing</th>
+                  <th>Provider</th>
+                  <th>Buyer</th>
+                  <th>Quantity &amp; Total</th>
+                  <th>Collection &amp; Driver</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="admin-requests-table">
+                <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading platform requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPROVALS TAB -->
+      <section id="tab-approvals" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">User &amp; Organization Verification</h1>
+            <p class="page-subtitle">Approve pending organizations and drivers or suspend inactive accounts.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadAdminUsers()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name / Organization</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Categories / Vehicle</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="users-table">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading user records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Platform Audit Exports</h1>
+            <p class="page-subtitle">Download platform-wide CSV and PDF summaries for listings, transfers, and driver credits.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">All Platform Listings</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Complete registry of surplus and residual listings across providers.</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/api/reports/export?type=listings&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+              <a href="/api/reports/export?type=listings&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Transfer &amp; Recovery Audit</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Platform-wide log of buyer requests, pricing, and completion status.</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/api/reports/export?type=transfers&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+              <a href="/api/reports/export?type=transfers&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Driver Credit Ledger</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Complete ledger of driver credits issued and redeemed.</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/api/reports/export?type=credits&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+              <a href="/api/reports/export?type=credits&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    let categoryChartInstance = null;
+    let recoveryChartInstance = null;
+
+    async function initAdminDashboard() {
+      const auth = await checkAuthSession();
+      if (!auth.authenticated || auth.user.role !== 'admin') {
+        window.location.href = '/login.html';
+        return;
+      }
+      document.getElementById('user-greeting').innerText = auth.user.name;
+      initNotificationsWidget(auth.unread_notifications || 0);
+      await Promise.all([loadAdminAnalytics(), loadAdminUsers(), loadAdminRequests()]);
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+      if (el) el.classList.add('active');
+      toggleMobileSidebar(true);
+      if (tabId === 'requests') loadAdminRequests();
+      if (tabId === 'approvals') loadAdminUsers();
+      if (tabId === 'analytics') loadAdminAnalytics();
+    }
+
+    async function loadAdminAnalytics() {
+      try {
+        const res = await fetch('/api/analytics/platform');
+        const data = await res.json();
+
+        document.getElementById('engine-tag').innerText = `Engine: ${data.analytics_engine}`;
+        document.getElementById('generated-engine-banner').innerText = `Calculated via ${data.analytics_engine} · Updated ${new Date(data.generated_at).toLocaleTimeString()}`;
+
+        animateValue(document.getElementById('stat-total-users'), data.users.total);
+        animateValue(document.getElementById('stat-active-listings'), data.listings.active_available);
+        animateValue(document.getElementById('stat-pending-requests'), data.transfers.pending_requests || 0);
+        animateValue(document.getElementById('stat-completed-transfers'), data.transfers.completed_transfers);
+        animateValue(document.getElementById('stat-credits-issued'), data.driver_credits.total_issued, '', '', 1);
+
+        const catMap = data.listings.by_category || {};
+        const catLabels = Object.keys(catMap);
+        const catVals = Object.values(catMap);
+
+        if (categoryChartInstance) categoryChartInstance.destroy();
+        const ctx1 = document.getElementById('categoryChart').getContext('2d');
+        categoryChartInstance = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: catLabels.map(l => formatCategoryLabel(l)),
+            datasets: [{ label: 'Quantity Listed', data: catVals, backgroundColor: '#2E6F40', borderRadius: 3 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 550, easing: 'easeOutQuart' },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, grid: { color: '#EAE8E0' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        const recMap = data.transfers.recovery_pathways || {};
+        const recLabels = Object.keys(recMap);
+        const recVals = Object.values(recMap);
+
+        if (recoveryChartInstance) recoveryChartInstance.destroy();
+        const ctx2 = document.getElementById('recoveryChart').getContext('2d');
+        recoveryChartInstance = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: recLabels.length ? recLabels : ['No completed transfers yet'],
+            datasets: [{
+              data: recVals.length ? recVals : [1],
+              backgroundColor: ['#2E6F40', '#D99B26', '#5F9469', '#B9821B', '#DCDAD0'],
+              borderColor: '#FFFFFF',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            animation: { duration: 550, easing: 'easeOutQuart' },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, color: '#363F36' } } }
+          }
+        });
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadAdminRequests() {
+      const tbody = document.getElementById('admin-requests-table');
+      const errBox = document.getElementById('admin-requests-error');
+      errBox.style.display = 'none';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading platform requests...</td></tr>';
+
+      const statusFilter = document.getElementById('admin-request-filter')?.value || 'all';
+
+      try {
+        const res = await fetch(`/api/admin/requests?status=${encodeURIComponent(statusFilter)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load requests');
+
+        const reqs = data.requests || [];
+        if (reqs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">No requests match this filter</div><div class="empty-state-desc" style="margin-bottom: 0;">Requests submitted by buyers across the platform will appear here.</div></div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = reqs.map(r => `
+          <tr>
+            <td class="num">
+              <strong>#${r.id}</strong><br>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">${new Date(r.created_at).toLocaleDateString()}</span>
+            </td>
+            <td>
+              <strong>${escapeHtml(r.listing_title)}</strong><br>
+              <span class="badge badge-gray" style="margin-top: 0.2rem;">${escapeHtml(formatCategoryLabel(r.category))}</span>
+            </td>
+            <td>${escapeHtml(r.provider_org_name || r.provider_name)}</td>
+            <td>${escapeHtml(r.buyer_org_name || r.buyer_name)}</td>
+            <td class="num">
+              <strong>${r.requested_quantity} ${escapeHtml(r.unit)}</strong><br>
+              <span style="font-size: 0.78rem; color: var(--primary);">₹${r.disclosed_total.toFixed(2)}</span>
+            </td>
+            <td>
+              <span>${escapeHtml(r.collection_type)}</span>
+              ${r.driver_name ? `<div style="font-size: 0.76rem; color: var(--primary); margin-top: 0.15rem;">Driver: ${escapeHtml(r.driver_name)} (${escapeHtml(r.delivery_status || '')})</div>` : ''}
+            </td>
+            <td>
+              ${renderStatusBadge(r.status)}
+              ${renderStepProgress(r.status, r.collection_type)}
+            </td>
+            <td style="font-size: 0.8rem; max-width: 190px;">
+              ${r.provider_notes ? `<div><strong>Provider:</strong> ${escapeHtml(r.provider_notes)}</div>` : ''}
+              ${r.buyer_notes ? `<div><strong>Buyer:</strong> ${escapeHtml(r.buyer_notes)}</div>` : ''}
+              ${!r.provider_notes && !r.buyer_notes ? '<span style="color: var(--text-muted);">—</span>' : ''}
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+        errBox.innerText = 'Could not load platform requests: ' + e.message;
+        errBox.style.display = 'block';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--danger);">Error loading requests.</td></tr>';
+      }
+    }
+
+    async function loadAdminUsers() {
+      try {
+        const res = await fetch('/api/admin/users');
+        const data = await res.json();
+        const users = data.users || [];
+
+        const tbody = document.getElementById('users-table');
+        if (users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-title">No users registered</div></div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td>
+              <strong>${escapeHtml(u.name)}</strong><br>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(u.org_name || 'Individual')}</span>
+            </td>
+            <td>${escapeHtml(u.email)}</td>
+            <td><span class="badge badge-gray">${escapeHtml(formatRoleLabel(u.role))}</span></td>
+            <td style="font-size: 0.8rem;">${escapeHtml(u.accepted_categories || u.vehicle_type || 'N/A')}</td>
+            <td>${renderStatusBadge(u.is_approved ? 'Verified' : 'PENDING')}</td>
+            <td>
+              <button type="button" class="btn btn-sm ${u.is_approved ? 'btn-outline' : 'btn-primary'}" onclick="toggleApproval(${u.id}, ${u.is_approved ? 0 : 1})">
+                ${u.is_approved ? 'Suspend' : 'Approve'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function toggleApproval(userId, newStatus) {
+      try {
+        const res = await fetch(`/api/admin/users/${userId}/approval`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ is_approved: newStatus })
+        });
+        if (res.ok) {
+          showNotificationToast(`User status updated to ${newStatus ? 'Verified' : 'Pending / Suspended'}`);
+          loadAdminUsers();
+        }
+      } catch (e) {
+        showNotificationToast("Failed to update status: " + e.message, "error");
+      }
+    }
+
+    window.onload = initAdminDashboard;
+  </script>
+</body>
+</html>

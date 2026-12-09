@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | Smart Food Connect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+
+  <div class="disclaimer-banner">
+    <strong>Registration Workflow:</strong> Organizations and drivers are enrolled with role-specific profiles and queued for administrator verification.
+  </div>
+
+  <header class="navbar">
+    <a href="/" class="nav-brand">
+      <span class="nav-brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </span>
+      <span>Smart Food Connect</span>
+    </a>
+    <a href="/login.html" class="btn btn-outline">Sign In</a>
+  </header>
+
+  <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem;">
+    <div class="card" style="width: 100%; max-width: 560px; padding: 1.65rem; margin-bottom: 0; animation: fadeSlideIn 0.22s ease-out;">
+      <div style="margin-bottom: 1.2rem;">
+        <h1 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main);">Create Account</h1>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem;">Register your organization or courier profile</p>
+      </div>
+
+      <div id="error-alert" class="alert-error" role="alert"></div>
+      <div id="success-alert" class="alert-success" role="status"></div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="role">Account Role</label>
+          <select id="role" class="form-select" onchange="toggleRoleFields()" required>
+            <option value="restaurant">Restaurant (Surplus Provider &amp; Forecasting)</option>
+            <option value="bulk_provider">Bulk Food Provider (College Mess, Hostel, Caterer)</option>
+            <option value="ngo_shelter">NGO / Shelter (Human-Edible Food Recipient)</option>
+            <option value="secondary_buyer">Secondary Buyer (Farms, Composting, Biogas, Biodiesel)</option>
+            <option value="driver">Delivery Driver (Verified Transfer &amp; Credit Ledger)</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name / Contact Person</label>
+            <input type="text" id="name" class="form-control" required placeholder="e.g. Asha Rao">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input type="text" id="phone" class="form-control" required placeholder="+91 98765 43210">
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" class="form-control" required placeholder="contact@domain.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" class="form-control" required placeholder="Create password">
+          </div>
+        </div>
+
+        <!-- Organization Specific Fields -->
+        <div id="org-fields">
+          <div class="form-group">
+            <label class="form-label" for="org_name">Organization Name</label>
+            <input type="text" id="org_name" class="form-control" placeholder="e.g. City Central Community Kitchen">
+          </div>
+
+          <div class="grid-2" style="gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label" for="address">Street Address</label>
+              <input type="text" id="address" class="form-control" placeholder="Street / Area">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="city">City</label>
+              <input type="text" id="city" class="form-control" value="Bengaluru">
+            </div>
+          </div>
+
+          <div class="form-group" id="accepted-cats-group" style="display: none;">
+            <label class="form-label">Accepted Recovery Categories</label>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-body);">
+              <label style="display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;"><input type="checkbox" name="cat" value="suitable_non_human"> Animal Feed</label>
+              <label style="display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;"><input type="checkbox" name="cat" value="organic_residuals"> Organic Residuals / Biogas</label>
+              <label style="display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;"><input type="checkbox" name="cat" value="used_cooking_oil"> Used Cooking Oil (Biodiesel)</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Driver Specific Fields -->
+        <div id="driver-fields" style="display: none;">
+          <div class="grid-2" style="gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label" for="vehicle_type">Vehicle Type</label>
+              <select id="vehicle_type" class="form-select">
+                <option value="Insulated Van">Insulated Van</option>
+                <option value="Motorbike Cargo Box">Motorbike Cargo Box</option>
+                <option value="Refrigerated Truck">Refrigerated Truck</option>
+                <option value="Bicycle Courier">Bicycle Courier</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="capacity_kg">Capacity (kg)</label>
+              <input type="number" id="capacity_kg" class="form-control" value="50">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="operating_area">Operating Area</label>
+            <input type="text" id="operating_area" class="form-control" value="Central District">
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn btn-primary" style="width: 100%; padding: 0.62rem; margin-top: 0.4rem;">
+          Submit Registration
+        </button>
+      </form>
+
+      <p style="text-align: center; margin-top: 1.2rem; font-size: 0.84rem; color: var(--text-muted);">
+        Already registered? <a href="/login.html">Sign In</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    function toggleRoleFields() {
+      const role = document.getElementById('role').value;
+      const orgFields = document.getElementById('org-fields');
+      const driverFields = document.getElementById('driver-fields');
+      const acceptedCatsGroup = document.getElementById('accepted-cats-group');
+
+      if (role === 'driver') {
+        orgFields.style.display = 'none';
+        driverFields.style.display = 'block';
+      } else {
+        orgFields.style.display = 'block';
+        driverFields.style.display = 'none';
+        acceptedCatsGroup.style.display = (role === 'secondary_buyer') ? 'block' : 'none';
+      }
+    }
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errAlert = document.getElementById('error-alert');
+      const succAlert = document.getElementById('success-alert');
+      const submitBtn = document.getElementById('btn-submit');
+      errAlert.style.display = 'none';
+      succAlert.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Submitting...';
+
+      const role = document.getElementById('role').value;
+      const name = document.getElementById('name').value;
+      const phone = document.getElementById('phone').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      const payload = { role, name, phone, email, password };
+
+      if (role === 'driver') {
+        payload.vehicle_type = document.getElementById('vehicle_type').value;
+        payload.capacity_kg = document.getElementById('capacity_kg').value;
+        payload.operating_area = document.getElementById('operating_area').value;
+      } else {
+        payload.org_name = document.getElementById('org_name').value || name;
+        payload.address = document.getElementById('address').value;
+        payload.city = document.getElementById('city').value;
+        if (role === 'secondary_buyer') {
+          const checked = Array.from(document.querySelectorAll('input[name="cat"]:checked')).map(cb => cb.value);
+          payload.accepted_categories = checked;
+        }
+      }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errAlert.innerText = data.error || 'Registration failed.';
+          errAlert.style.display = 'block';
+          return;
+        }
+
+        succAlert.innerText = data.message + ' Redirecting to sign in...';
+        succAlert.style.display = 'block';
+        setTimeout(() => { window.location.href = '/login.html'; }, 1500);
+      } catch (err) {
+        errAlert.innerText = 'Network error: ' + err.message;
+        errAlert.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Submit Registration';
+      }
+    });
+  </script>
+</body>
+</html>

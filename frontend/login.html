@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Smart Food Connect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+
+  <div class="disclaimer-banner">
+    <strong>Academic Prototype:</strong> Sign in with a quick role preset below or register a new organization or driver account.
+  </div>
+
+  <header class="navbar">
+    <a href="/" class="nav-brand">
+      <span class="nav-brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </span>
+      <span>Smart Food Connect</span>
+    </a>
+    <a href="/register.html" class="btn btn-outline">Create Account</a>
+  </header>
+
+  <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem;">
+    <div class="card" style="width: 100%; max-width: 440px; padding: 1.65rem; margin-bottom: 0; animation: fadeSlideIn 0.22s ease-out;">
+      <div style="margin-bottom: 1.2rem;">
+        <h1 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main);">Sign In</h1>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem;">Access your role-based Smart Food Connect workspace</p>
+      </div>
+
+      <div id="error-alert" class="alert-error" role="alert"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="name@organization.com" required value="greenleaf@restaurant.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required value="ProviderPassword123!">
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn btn-primary" style="width: 100%; padding: 0.62rem; margin-top: 0.25rem;">
+          Sign In
+        </button>
+      </form>
+
+      <div style="margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--border-subtle);">
+        <p style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.55rem;">Demo Account Presets</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setCreds('greenleaf@restaurant.com', 'ProviderPassword123!')">Restaurant</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setCreds('mess@university.edu', 'ProviderPassword123!')">Bulk Mess</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setCreds('hope@shelter.org', 'ShelterPassword123!')">NGO / Shelter</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setCreds('ecobio@renewables.com', 'BuyerPassword123!')">Secondary Buyer</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setCreds('ramesh@driver.com', 'DriverPassword123!')">Driver</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setCreds('admin@smartfood.edu', 'AdminPassword123!')">Admin</button>
+        </div>
+      </div>
+
+      <p style="text-align: center; margin-top: 1.2rem; font-size: 0.84rem; color: var(--text-muted);">
+        New organization or driver? <a href="/register.html">Register here</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    function setCreds(e, p) {
+      document.getElementById('email').value = e;
+      document.getElementById('password').value = p;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorAlert = document.getElementById('error-alert');
+      const submitBtn = document.getElementById('btn-submit');
+      errorAlert.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Signing in...';
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorAlert.innerText = data.error || 'Authentication failed.';
+          errorAlert.style.display = 'block';
+          return;
+        }
+
+        const role = data.user.role;
+        if (role === 'restaurant' || role === 'bulk_provider') {
+          window.location.href = '/provider/index.html';
+        } else if (role === 'ngo_shelter' || role === 'secondary_buyer') {
+          window.location.href = '/recipient/index.html';
+        } else if (role === 'driver') {
+          window.location.href = '/driver/index.html';
+        } else if (role === 'admin') {
+          window.location.href = '/admin/index.html';
+        } else {
+          window.location.href = '/';
+        }
+      } catch (err) {
+        errorAlert.innerText = 'Network error: ' + err.message;
+        errorAlert.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

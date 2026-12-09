@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipient Marketplace | Smart Food Connect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="disclaimer-banner">
+    <strong>Recipient Marketplace:</strong> Listings are filtered by role eligibility. NGOs/Shelters view human-edible surplus; Secondary Buyers view non-edible recovery streams.
+  </div>
+
+  <header class="navbar">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <button type="button" class="icon-btn mobile-menu-btn" aria-label="Toggle navigation menu" onclick="toggleMobileSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <span>Smart Food Connect</span>
+      </a>
+      <span class="badge badge-yellow" id="role-badge">Recipient</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="notif-wrapper">
+        <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="notif-dot" class="notif-dot"></span>
+        </button>
+        <div id="notif-popover" class="notif-popover" role="region" aria-label="Notifications">
+          <div class="notif-popover-header">
+            <span>Notifications</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="markAllNotificationsRead()">Mark read</button>
+          </div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+
+      <span id="user-greeting" style="font-weight: 600; font-size: 0.84rem; color: var(--text-body);"></span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(true)"></div>
+
+  <div class="dashboard-container">
+    <aside class="sidebar" aria-label="Recipient navigation">
+      <div>
+        <div class="sidebar-section-label">Marketplace</div>
+        <ul class="sidebar-menu">
+          <li>
+            <button type="button" class="sidebar-link active" data-tab="browse" onclick="switchTab('browse', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Browse Listings</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="my-requests" onclick="switchTab('my-requests', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              <span>My Requests</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="reports" onclick="switchTab('reports', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Reports</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        Role Security: Segregated Streams
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- BROWSE TAB -->
+      <section id="tab-browse">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Available Surplus &amp; Materials</h1>
+            <p class="page-subtitle" id="marketplace-subtitle">Eligible listings matching your certified role.</p>
+          </div>
+          <div class="header-actions">
+            <input type="search" id="listing-search" class="form-control" style="width: 210px;" placeholder="Search title or provider..." aria-label="Search listings" oninput="renderListingsFeed()">
+            <select id="listing-cat-filter" class="form-select" style="width: auto;" aria-label="Filter by category" onchange="renderListingsFeed()">
+              <option value="all">All Categories</option>
+              <option value="human_edible">Human-Edible Food</option>
+              <option value="suitable_non_human">Animal Feed Grade</option>
+              <option value="organic_residuals">Organic Residuals</option>
+              <option value="used_cooking_oil">Used Cooking Oil</option>
+            </select>
+            <button type="button" class="btn btn-outline" onclick="loadMarketplaceListings()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="listings-error" class="alert-error" role="alert"></div>
+
+        <div id="listings-feed" class="grid-3">
+          <div class="card"><p style="color: var(--text-muted);">Loading marketplace listings...</p></div>
+        </div>
+      </section>
+
+      <!-- MY REQUESTS TAB -->
+      <section id="tab-my-requests" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Requests &amp; Transfer Status</h1>
+            <p class="page-subtitle">Track approval status, assigned delivery drivers, and handoff codes for your requests.</p>
+          </div>
+          <div class="header-actions">
+            <select id="buyer-request-filter" class="form-select" style="width: auto;" aria-label="Filter requests by status" onchange="loadMyRequests()">
+              <option value="all">All Statuses</option>
+              <option value="Requested">Requested</option>
+              <option value="Driver Needed">Driver Needed</option>
+              <option value="Driver Assigned">Driver Assigned</option>
+              <option value="Ready for Pickup">Ready for Pickup</option>
+              <option value="Picked Up">Picked Up</option>
+              <option value="Completed">Completed</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" class="btn btn-outline" onclick="loadMyRequests()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="buyer-requests-error" class="alert-error" role="alert"></div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request</th>
+                  <th>Listing &amp; Provider</th>
+                  <th>Quantity</th>
+                  <th>Disclosed Total</th>
+                  <th>Collection &amp; Driver</th>
+                  <th>Status</th>
+                  <th>Verification Code</th>
+                  <th>Notes</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="my-requests-table">
+                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Export Redistribution Receipts</h1>
+            <p class="page-subtitle">Download documented history of your organization's surplus requests and completed transfers.</p>
+          </div>
+        </div>
+        <div class="card" style="max-width: 460px;">
+          <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Transfer History Report</h2>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Includes requested quantities, disclosed prices, and statuses for your account.</p>
+          <div style="display: flex; gap: 0.5rem;">
+            <a href="/api/reports/export?type=transfers&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+            <a href="/api/reports/export?type=transfers&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Request Modal -->
+  <div id="request-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="request-modal-title">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 id="request-modal-title" style="font-size: 1.1rem; font-weight: 700;">Request Food / Material</h2>
+        <button type="button" aria-label="Close modal" onclick="closeRequestModal()" style="background: none; border: none; font-size: 1.35rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <div id="modal-listing-summary" style="background: var(--bg-main); border: 1px solid var(--border-subtle); padding: 0.85rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.86rem;"></div>
+
+      <form id="submit-request-form">
+        <input type="hidden" id="req-listing-id">
+        <input type="hidden" id="req-unit-price">
+        <input type="hidden" id="req-service-fee">
+        <input type="hidden" id="req-max-qty">
+
+        <div class="grid-2" style="gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="req-quantity">Requested Quantity</label>
+            <input type="number" step="0.5" min="0.5" id="req-quantity" class="form-control" required oninput="calcRequestTotal()">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="req-collection-type">Collection Method</label>
+            <select id="req-collection-type" class="form-select">
+              <option value="Delivery">Platform Delivery Driver</option>
+              <option value="Self-Pickup">Self-Pickup</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="req-notes">Notes for Food Provider</label>
+          <textarea id="req-notes" class="form-control" rows="2" placeholder="e.g. Distribution time or container instructions..."></textarea>
+        </div>
+
+        <!-- Disclosed Pricing Calculation -->
+        <div style="background: var(--accent-soft); border: 1px solid var(--accent-border); padding: 0.9rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.86rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+            <span>Subtotal (Provider Transfer Price):</span>
+            <strong class="num" id="calc-subtotal">₹0.00</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem; color: var(--text-body);">
+            <span>Platform Service Fee:</span>
+            <span class="num" id="calc-fee">₹0.00</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.98rem; font-weight: 700; border-top: 1px solid var(--accent-border); padding-top: 0.4rem; margin-top: 0.4rem; color: var(--primary-hover);">
+            <span>Disclosed Total:</span>
+            <span class="num" id="calc-total">₹0.00</span>
+          </div>
+          <p style="font-size: 0.74rem; color: var(--primary); margin-top: 0.35rem;">Payment is simulated for this academic demonstration.</p>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeRequestModal()">Cancel</button>
+          <button type="submit" id="req-submit-btn" class="btn btn-primary">Confirm Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    let currentUser = null;
+    let listingsCache = [];
+    let listingsById = {};
+
+    async function initRecipientDashboard() {
+      const auth = await checkAuthSession();
+      if (!auth.authenticated || !['ngo_shelter', 'secondary_buyer'].includes(auth.user.role)) {
+        window.location.href = '/login.html';
+        return;
+      }
+      currentUser = auth.user;
+      document.getElementById('user-greeting').innerText = `${currentUser.name} · ${auth.organization?.org_name || 'Organization'}`;
+      document.getElementById('role-badge').innerText = formatRoleLabel(currentUser.role);
+      initNotificationsWidget(auth.unread_notifications || 0);
+
+      if (currentUser.role === 'ngo_shelter') {
+        document.getElementById('marketplace-subtitle').innerText = "Strictly human-edible prepared surplus meals from verified providers.";
+        document.getElementById('listing-cat-filter').style.display = 'none';
+      } else {
+        document.getElementById('marketplace-subtitle').innerText = "Animal feed, organic residuals, and segregated used cooking oil streams.";
+      }
+
+      loadMarketplaceListings();
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+      if (el) el.classList.add('active');
+      toggleMobileSidebar(true);
+      if (tabId === 'my-requests') loadMyRequests();
+      if (tabId === 'browse') loadMarketplaceListings();
+    }
+
+    function switchTabByName(tabId) {
+      const target = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+      switchTab(tabId, target);
+    }
+
+    async function loadMarketplaceListings() {
+      const feed = document.getElementById('listings-feed');
+      const errBox = document.getElementById('listings-error');
+      errBox.style.display = 'none';
+      feed.innerHTML = '<div class="card"><p style="color: var(--text-muted);">Loading marketplace listings...</p></div>';
+
+      try {
+        const roleFilter = currentUser.role;
+        const res = await fetch(`/api/listings?role_filter=${encodeURIComponent(roleFilter)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load listings');
+
+        listingsCache = data.listings || [];
+        listingsById = {};
+        listingsCache.forEach(l => { listingsById[l.id] = l; });
+        renderListingsFeed();
+      } catch (e) {
+        console.error(e);
+        errBox.innerText = 'Error loading marketplace listings: ' + e.message;
+        errBox.style.display = 'block';
+        feed.innerHTML = '';
+      }
+    }
+
+    function renderListingsFeed() {
+      const feed = document.getElementById('listings-feed');
+      const query = (document.getElementById('listing-search')?.value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('listing-cat-filter')?.value || 'all';
+
+      const filtered = listingsCache.filter(l => {
+        if (catFilter !== 'all' && l.category !== catFilter) return false;
+        if (query) {
+          const hay = `${l.title} ${l.org_name || ''} ${l.provider_name || ''} ${l.city || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div class="card" style="grid-column: 1/-1; margin-bottom: 0;"><div class="empty-state"><div class="empty-state-title">No matching listings available</div><div class="empty-state-desc" style="margin-bottom: 0;">Try clearing your search filter or check back shortly for new surplus posts.</div></div></div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(l => `
+        <div class="card card-interactive" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; gap: 0.5rem;">
+              <span class="badge ${l.category === 'human_edible' ? 'badge-green' : 'badge-yellow'}">${escapeHtml(formatCategoryLabel(l.category))}</span>
+              <span class="num" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">₹${l.transfer_price}/${escapeHtml(l.unit)}</span>
+            </div>
+            <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--text-main);">${escapeHtml(l.title)}</h2>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              ${escapeHtml(l.org_name || l.provider_name)} · ${escapeHtml(l.city || 'Bengaluru')}
+            </p>
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; padding: 0.45rem 0.65rem; background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: 0.65rem;">
+              <span>Available: <strong class="num">${l.available_quantity} ${escapeHtml(l.unit)}</strong></span>
+              ${l.service_fee > 0 ? `<span style="color: var(--text-muted);">Fee ₹${l.service_fee}/${escapeHtml(l.unit)}</span>` : '<span style="color: var(--text-muted);">No fee</span>'}
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-body); margin-bottom: 0.5rem;">
+              <strong>Handling:</strong> ${escapeHtml(l.storage_handling_notes || 'Standard protocol')}
+            </p>
+            <p style="font-size: 0.76rem; color: var(--text-muted);">
+              Pickup Deadline: ${new Date(l.pickup_deadline).toLocaleString()}
+            </p>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="openRequestModal(${l.id})">
+            Request Quantity
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openRequestModal(id) {
+      const l = listingsById[id];
+      if (!l) return;
+
+      document.getElementById('req-listing-id').value = l.id;
+      document.getElementById('req-unit-price').value = l.transfer_price;
+      document.getElementById('req-service-fee').value = l.service_fee || 0;
+      document.getElementById('req-max-qty').value = l.available_quantity;
+      document.getElementById('req-quantity').max = l.available_quantity;
+      document.getElementById('req-quantity').value = Math.min(10, l.available_quantity);
+      document.getElementById('req-notes').value = '';
+
+      document.getElementById('modal-listing-summary').innerHTML = `
+        <strong>${escapeHtml(l.title)}</strong><br>
+        Available: ${l.available_quantity} ${escapeHtml(l.unit)} · Price: ₹${l.transfer_price}/${escapeHtml(l.unit)} · Service Fee: ₹${l.service_fee || 0}/${escapeHtml(l.unit)}
+      `;
+
+      calcRequestTotal();
+      document.getElementById('request-modal').classList.add('active');
+    }
+
+    function closeRequestModal() {
+      document.getElementById('request-modal').classList.remove('active');
+    }
+
+    function calcRequestTotal() {
+      const qty = parseFloat(document.getElementById('req-quantity').value) || 0;
+      const unitPrice = parseFloat(document.getElementById('req-unit-price').value) || 0;
+      const unitFee = parseFloat(document.getElementById('req-service-fee').value) || 0;
+      const subtotal = qty * unitPrice;
+      const fee = qty * unitFee;
+      const total = subtotal + fee;
+
+      document.getElementById('calc-subtotal').innerText = `₹${subtotal.toFixed(2)}`;
+      document.getElementById('calc-fee').innerText = `₹${fee.toFixed(2)}`;
+      document.getElementById('calc-total').innerText = `₹${total.toFixed(2)}`;
+    }
+
+    document.getElementById('submit-request-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('req-submit-btn');
+      submitBtn.disabled = true;
+
+      const listing_id = parseInt(document.getElementById('req-listing-id').value, 10);
+      const requested_quantity = parseFloat(document.getElementById('req-quantity').value);
+      const collection_type = document.getElementById('req-collection-type').value;
+      const buyer_notes = document.getElementById('req-notes').value;
+
+      try {
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ listing_id, requested_quantity, collection_type, buyer_notes })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showNotificationToast(data.error || 'Could not submit request.', 'error');
+          return;
+        }
+
+        closeRequestModal();
+        showNotificationToast("Request submitted and quantity reserved.");
+        await Promise.all([loadMarketplaceListings(), loadMyRequests()]);
+      } catch (err) {
+        showNotificationToast("Failed to submit request: " + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    async function loadMyRequests() {
+      const tbody = document.getElementById('my-requests-table');
+      const errBox = document.getElementById('buyer-requests-error');
+      errBox.style.display = 'none';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading your requests...</td></tr>';
+
+      const statusFilter = document.getElementById('buyer-request-filter')?.value || 'all';
+
+      try {
+        const res = await fetch('/api/buyer/requests');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load requests');
+
+        const allReqs = data.requests || [];
+        const filtered = statusFilter === 'all' ? allReqs : allReqs.filter(r => r.status === statusFilter);
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-state-title">No requests found</div><div class="empty-state-desc">Browse available listings to submit a food or recovery material request.</div><button type="button" class="btn btn-sm btn-primary" onclick="switchTabByName('browse')">Browse Listings</button></div></td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(r => {
+          const codeCell = r.collection_type === 'Self-Pickup'
+            ? (r.pickup_code ? `<code>Pickup: ${escapeHtml(r.pickup_code)}</code>` : '<span style="color: var(--text-muted); font-size: 0.78rem;">After acceptance</span>')
+            : (r.delivery_code ? `<code>Handoff: ${escapeHtml(r.delivery_code)}</code>` : '<span style="color: var(--text-muted); font-size: 0.78rem;">After acceptance</span>');
+
+          const driverInfo = r.driver_name
+            ? `<div style="font-size: 0.76rem; color: var(--primary); margin-top: 0.15rem;">Driver: ${escapeHtml(r.driver_name)} (${escapeHtml(r.delivery_status || '')})</div>`
+            : '';
+
+          const canCancel = ['Requested', 'Ready for Pickup', 'Driver Needed'].includes(r.status);
+          const actionCell = canCancel
+            ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="cancelBuyerRequest(${r.id})">Cancel</button>`
+            : '<span style="color: var(--text-muted); font-size: 0.78rem;">—</span>';
+
+          return `
+            <tr>
+              <td class="num">
+                <strong>#${r.id}</strong><br>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">${new Date(r.created_at).toLocaleDateString()}</span>
+              </td>
+              <td>
+                <strong>${escapeHtml(r.listing_title)}</strong><br>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(r.provider_org_name || r.provider_name)}</span><br>
+                <span style="font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(r.pickup_address || '')} ${escapeHtml(r.pickup_city || '')}</span>
+              </td>
+              <td class="num">${r.requested_quantity} ${escapeHtml(r.unit)}</td>
+              <td class="num">
+                <strong>₹${r.disclosed_total.toFixed(2)}</strong><br>
+                <span style="font-size: 0.74rem; color: var(--text-muted);">₹${r.total_price} + ₹${r.service_fee} fee</span>
+              </td>
+              <td>
+                <span>${escapeHtml(r.collection_type)}</span>
+                ${driverInfo}
+              </td>
+              <td>
+                ${renderStatusBadge(r.status)}
+                ${renderStepProgress(r.status, r.collection_type)}
+              </td>
+              <td>${codeCell}</td>
+              <td style="font-size: 0.8rem; max-width: 190px;">
+                ${r.provider_notes ? `<div><strong>Provider:</strong> ${escapeHtml(r.provider_notes)}</div>` : ''}
+                ${r.buyer_notes ? `<div><strong>You:</strong> ${escapeHtml(r.buyer_notes)}</div>` : ''}
+                ${!r.provider_notes && !r.buyer_notes ? '<span style="color: var(--text-muted);">—</span>' : ''}
+              </td>
+              <td>${actionCell}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        errBox.innerText = 'Could not load your requests: ' + e.message;
+        errBox.style.display = 'block';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--danger);">Error loading requests.</td></tr>';
+      }
+    }
+
+    async function cancelBuyerRequest(requestId) {
+      if (!confirm(`Cancel request #${requestId}? Reserved quantity will be returned to the listing.`)) return;
+      try {
+        const res = await fetch(`/api/requests/${requestId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Cancelled' })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showNotificationToast(data.error || 'Could not cancel request.', 'error');
+          return;
+        }
+        showNotificationToast(data.message || 'Request cancelled.');
+        await Promise.all([loadMyRequests(), loadMarketplaceListings()]);
+      } catch (err) {
+        showNotificationToast('Network error: ' + err.message, 'error');
+      }
+    }
+
+    window.onload = initRecipientDashboard;
+  </script>
+</body>
+</html>

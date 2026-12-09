@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Dashboard | Smart Food Connect</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="disclaimer-banner">
+    <strong>Provider Workspace:</strong> Operational listings and restaurant demand forecasting use synthetic demonstration records.
+  </div>
+
+  <header class="navbar">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <button type="button" class="icon-btn mobile-menu-btn" aria-label="Toggle navigation menu" onclick="toggleMobileSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <span>Smart Food Connect</span>
+      </a>
+      <span class="badge badge-green" id="role-badge">Provider</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div class="notif-wrapper">
+        <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="notif-dot" class="notif-dot"></span>
+        </button>
+        <div id="notif-popover" class="notif-popover" role="region" aria-label="Notifications">
+          <div class="notif-popover-header">
+            <span>Notifications</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="markAllNotificationsRead()">Mark read</button>
+          </div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+
+      <span id="user-greeting" style="font-weight: 600; font-size: 0.84rem; color: var(--text-body);"></span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(true)"></div>
+
+  <div class="dashboard-container">
+    <!-- Slim Sidebar -->
+    <aside class="sidebar" aria-label="Provider navigation">
+      <div>
+        <div class="sidebar-section-label">Workspace</div>
+        <ul class="sidebar-menu">
+          <li>
+            <button type="button" class="sidebar-link active" data-tab="overview" onclick="switchTab('overview', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Overview</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="listings" onclick="switchTab('listings', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span>Food Listings</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="requests" onclick="switchTab('requests', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              <span>Orders &amp; Requests</span>
+              <span id="pending-req-badge" class="badge badge-yellow" style="display: none; margin-left: auto;">0</span>
+            </button>
+          </li>
+          <li id="ml-tab-btn">
+            <button type="button" class="sidebar-link" data-tab="forecast" onclick="switchTab('forecast', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Demand Forecast</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="analytics" onclick="switchTab('analytics', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-link" data-tab="reports" onclick="switchTab('reports', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Reports</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        Local SQLite + Scikit-Learn ML Pipeline
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Operational Overview</h1>
+            <p class="page-subtitle">Monitor your active surplus listings, pending buyer requests, and transfer totals.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" onclick="openCreateModal()">+ New Listing</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">Total Listed</div>
+            <div class="value" id="stat-total-listed">0</div>
+            <div class="meta">Cumulative offered units</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Pending Requests</div>
+            <div class="value" id="stat-pending-requests" style="color: var(--highlight-text);">0</div>
+            <div class="meta">Awaiting your review</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Transferred</div>
+            <div class="value" id="stat-total-transferred" style="color: var(--primary);">0</div>
+            <div class="meta">Completed deliveries &amp; pickups</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Transfer Value</div>
+            <div class="value" id="stat-revenue">₹0</div>
+            <div class="meta">Simulated affordable transfer total</div>
+          </div>
+          <div class="stat-card" id="forecast-card-stat">
+            <div class="label">Next-Day Prep</div>
+            <div class="value" id="stat-suggested-prep" style="color: var(--primary); font-size: 1.2rem;">Loading...</div>
+            <div class="meta">Top item suggestion (+15% buffer)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Pending Buyer Requests</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="switchTabByName('requests')">View All Requests</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request</th>
+                  <th>Listing</th>
+                  <th>Buyer</th>
+                  <th>Quantity</th>
+                  <th>Collection</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="overview-requests-table">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>My Recent Listings</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="switchTabByName('listings')">Manage Listings</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Available / Total</th>
+                  <th>Unit Price</th>
+                  <th>Pickup Deadline</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="overview-listings-table">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading listings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTINGS TAB -->
+      <section id="tab-listings" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Food &amp; Residual Listings</h1>
+            <p class="page-subtitle">Categorized surplus and recovery materials published by your organization.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadListings()">Refresh</button>
+            <button type="button" class="btn btn-primary" onclick="openCreateModal()">+ New Listing</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Available / Total</th>
+                  <th>Unit</th>
+                  <th>Price / Unit</th>
+                  <th>Recovery Pathway</th>
+                  <th>Status</th>
+                  <th>Handling Notes</th>
+                </tr>
+              </thead>
+              <tbody id="all-listings-table">
+                <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading listings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS & REQUESTS TAB -->
+      <section id="tab-requests" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Orders &amp; Requests</h1>
+            <p class="page-subtitle">Accept or reject incoming requests for your listings and share pickup codes once ready.</p>
+          </div>
+          <div class="header-actions">
+            <select id="provider-request-filter" class="form-select" style="width: auto;" aria-label="Filter requests by status" onchange="loadProviderRequests()">
+              <option value="all">All Statuses</option>
+              <option value="Requested">Pending Review (Requested)</option>
+              <option value="Driver Needed">Driver Needed</option>
+              <option value="Driver Assigned">Driver Assigned</option>
+              <option value="Ready for Pickup">Ready for Pickup</option>
+              <option value="Picked Up">Picked Up</option>
+              <option value="Completed">Completed</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" class="btn btn-outline" onclick="loadProviderRequests()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="provider-requests-error" class="alert-error" role="alert"></div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request</th>
+                  <th>Listing &amp; Category</th>
+                  <th>Buyer</th>
+                  <th>Qty &amp; Total</th>
+                  <th>Collection &amp; Driver</th>
+                  <th>Pickup Code</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="provider-requests-table">
+                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEMAND FORECAST (ML) TAB -->
+      <section id="tab-forecast" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Next-Day Demand Forecast</h1>
+            <p class="page-subtitle">Item-level restaurant demand prediction to guide preparation and reduce avoidable surplus.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="retrain-btn" class="btn btn-outline-primary" onclick="triggerRetrain()">Retrain Models</button>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <strong>Methodology &amp; Synthetic Data Notice:</strong> Chronological train/test split without future leakage. Metrics below compare Random Forest against a 7-day lag baseline on synthetic sales records.
+          <div id="ml-metrics-banner" style="margin-top: 0.4rem; font-weight: 600; color: var(--text-main);">Loading evaluation metrics...</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">Item Preparation Plan</div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Menu Item</th>
+                    <th>Recent Lag</th>
+                    <th>Predicted</th>
+                    <th>Buffer</th>
+                    <th>Suggested Prep</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-table">
+                  <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading forecast...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">Predicted Demand vs. Suggested Prep</div>
+            <div style="height: 290px;">
+              <canvas id="forecastChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS TAB -->
+      <section id="tab-analytics" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Redistribution Analytics</h1>
+            <p class="page-subtitle">Breakdown of your completed transfers across recovery pathways.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" onclick="loadAnalytics()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Completed Transfers by Recovery Pathway</div>
+          <div class="grid-2" style="align-items: center;">
+            <div style="height: 260px;">
+              <canvas id="pathwayChart"></canvas>
+            </div>
+            <div id="pathway-summary" style="font-size: 0.88rem; line-height: 1.9; color: var(--text-body);">Loading summary...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" style="display: none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Export Reports</h1>
+            <p class="page-subtitle">Download CSV spreadsheets or formatted PDF audits for your records.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="max-width: 780px;">
+          <div class="card">
+            <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Food Listings Ledger</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Audit of listings created by your organization, available quantities, and transfer prices.</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/api/reports/export?type=listings&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+              <a href="/api/reports/export?type=listings&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Transfers &amp; Requests</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Log of buyer requests, statuses, and completed quantities for your listings.</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/api/reports/export?type=transfers&format=csv" class="btn btn-outline btn-sm">Download CSV</a>
+              <a href="/api/reports/export?type=transfers&format=pdf" class="btn btn-primary btn-sm">Download PDF</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Create Listing Modal -->
+  <div id="create-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 id="create-modal-title" style="font-size: 1.1rem; font-weight: 700;">Create Food Listing</h2>
+        <button type="button" aria-label="Close modal" onclick="closeCreateModal()" style="background: none; border: none; font-size: 1.35rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <form id="create-listing-form">
+        <div class="form-group">
+          <label class="form-label" for="listing-category">Food / Material Category</label>
+          <select id="listing-category" class="form-select" onchange="handleCategorySelection()" required>
+            <option value="human_edible">Human-Edible Prepared Food (NGOs / Shelters only)</option>
+            <option value="suitable_non_human">Suitable Non-Human Animal Feed</option>
+            <option value="organic_residuals">Organic Food Residuals (Compost / Biogas)</option>
+            <option value="used_cooking_oil">Used Cooking Oil (Biodiesel processors only)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="listing-title">Listing Title</label>
+          <input type="text" id="listing-title" class="form-control" placeholder="e.g. Freshly Packed Vegetarian Lunch Boxes" required>
+        </div>
+
+        <div class="grid-2" style="gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="listing-qty">Quantity</label>
+            <input type="number" step="0.5" min="0.5" id="listing-qty" class="form-control" required placeholder="50">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="listing-unit">Unit</label>
+            <select id="listing-unit" class="form-select">
+              <option value="meals">meals</option>
+              <option value="kg">kg</option>
+              <option value="liters">liters</option>
+              <option value="crates">crates</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="listing-price">Transfer Price / Unit (INR)</label>
+            <input type="number" step="0.5" min="0" id="listing-price" class="form-control" value="0.0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="listing-deadline">Pickup Deadline</label>
+            <input type="datetime-local" id="listing-deadline" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="listing-pathway">Intended Recovery Pathway</label>
+          <select id="listing-pathway" class="form-select">
+            <option value="Human Consumption">Human Consumption</option>
+            <option value="Animal Feed">Animal Feed</option>
+            <option value="Biogas">Biogas</option>
+            <option value="Compost">Compost</option>
+            <option value="Biodiesel">Biodiesel</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="listing-storage">Storage &amp; Handling Instructions</label>
+          <textarea id="listing-storage" class="form-control" rows="2" placeholder="e.g. Chilled below 4°C in sealed food-grade containers."></textarea>
+        </div>
+
+        <div class="form-group" style="background: var(--accent-soft); border: 1px solid var(--accent-border); padding: 0.7rem; border-radius: var(--radius-md);">
+          <label style="display: flex; gap: 0.55rem; font-size: 0.82rem; font-weight: 600; color: var(--primary-hover); align-items: flex-start; cursor: pointer;">
+            <input type="checkbox" id="eligibility-confirmed" style="margin-top: 2px;" required>
+            <span>I confirm this stream has been handled hygienically, meets time-temperature rules, and follows category segregation requirements.</span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.75rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+          <button type="submit" id="create-listing-btn" class="btn btn-primary">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Request Action Modal -->
+  <div id="request-action-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="action-modal-title">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 id="action-modal-title" style="font-size: 1.1rem; font-weight: 700;">Update Request</h2>
+        <button type="button" aria-label="Close modal" onclick="closeActionModal()" style="background: none; border: none; font-size: 1.35rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <div id="action-modal-summary" style="background: var(--bg-main); border: 1px solid var(--border-subtle); padding: 0.85rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+      <form id="request-action-form">
+        <input type="hidden" id="action-request-id">
+        <input type="hidden" id="action-target-status">
+
+        <div class="form-group">
+          <label class="form-label" for="action-provider-notes">Provider Notes (Optional)</label>
+          <textarea id="action-provider-notes" class="form-control" rows="3" placeholder="Add pickup window instructions, packaging details, or reason if declining..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 0.6rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeActionModal()">Cancel</button>
+          <button type="submit" id="action-confirm-btn" class="btn btn-primary">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    let currentUser = null;
+    let forecastChartInstance = null;
+    let pathwayChartInstance = null;
+    let providerRequestsCache = [];
+
+    async function initProviderDashboard() {
+      const auth = await checkAuthSession();
+      if (!auth.authenticated || !['restaurant', 'bulk_provider'].includes(auth.user.role)) {
+        window.location.href = '/login.html';
+        return;
+      }
+      currentUser = auth.user;
+      document.getElementById('user-greeting').innerText = `${currentUser.name} · ${auth.organization?.org_name || 'Provider'}`;
+      document.getElementById('role-badge').innerText = formatRoleLabel(currentUser.role);
+      initNotificationsWidget(auth.unread_notifications || 0);
+
+      if (currentUser.role !== 'restaurant') {
+        document.getElementById('ml-tab-btn').style.display = 'none';
+        document.getElementById('forecast-card-stat').style.display = 'none';
+      }
+
+      const d = new Date();
+      d.setHours(d.getHours() + 24);
+      document.getElementById('listing-deadline').value = d.toISOString().slice(0, 16);
+
+      await Promise.all([loadListings(), loadProviderRequests(), loadAnalytics()]);
+      if (currentUser.role === 'restaurant') {
+        loadForecast();
+      }
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+      if (el) el.classList.add('active');
+      toggleMobileSidebar(true);
+      if (tabId === 'requests') loadProviderRequests();
+      if (tabId === 'listings') loadListings();
+    }
+
+    function switchTabByName(tabId) {
+      const targetLink = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+      switchTab(tabId, targetLink);
+    }
+
+    function openCreateModal() { document.getElementById('create-modal').classList.add('active'); }
+    function closeCreateModal() { document.getElementById('create-modal').classList.remove('active'); }
+
+    function handleCategorySelection() {
+      const cat = document.getElementById('listing-category').value;
+      const pathway = document.getElementById('listing-pathway');
+      const unit = document.getElementById('listing-unit');
+
+      if (cat === 'human_edible') {
+        pathway.value = 'Human Consumption';
+        unit.value = 'meals';
+      } else if (cat === 'suitable_non_human') {
+        pathway.value = 'Animal Feed';
+        unit.value = 'kg';
+      } else if (cat === 'organic_residuals') {
+        pathway.value = 'Biogas';
+        unit.value = 'kg';
+      } else if (cat === 'used_cooking_oil') {
+        pathway.value = 'Biodiesel';
+        unit.value = 'liters';
+      }
+    }
+
+    async function loadListings() {
+      const overviewTbody = document.getElementById('overview-listings-table');
+      const allTbody = document.getElementById('all-listings-table');
+      try {
+        const res = await fetch('/api/listings?status=all&mine=1');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load listings');
+        const listings = data.listings || [];
+
+        if (listings.length === 0) {
+          const emptyRow = `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">No listings yet</div><div class="empty-state-desc">Publish your first surplus food or recovery material listing to connect with verified recipients.</div><button type="button" class="btn btn-sm btn-primary" onclick="openCreateModal()">+ New Listing</button></div></td></tr>`;
+          overviewTbody.innerHTML = emptyRow.replace('colspan="8"', 'colspan="6"');
+          allTbody.innerHTML = emptyRow;
+          animateValue(document.getElementById('stat-total-listed'), 0);
+          return;
+        }
+
+        const totalQty = listings.reduce((acc, l) => acc + Number(l.total_quantity || 0), 0);
+        overviewTbody.innerHTML = listings.slice(0, 5).map(l => `
+          <tr>
+            <td><strong>${escapeHtml(l.title)}</strong></td>
+            <td><span class="badge badge-gray">${escapeHtml(formatCategoryLabel(l.category))}</span></td>
+            <td class="num">${l.available_quantity} / ${l.total_quantity} ${escapeHtml(l.unit)}</td>
+            <td class="num">₹${l.transfer_price}</td>
+            <td>${new Date(l.pickup_deadline).toLocaleString()}</td>
+            <td>${renderStatusBadge(l.status)}</td>
+          </tr>
+        `).join('');
+
+        allTbody.innerHTML = listings.map(l => `
+          <tr>
+            <td><strong>${escapeHtml(l.title)}</strong></td>
+            <td><span class="badge badge-gray">${escapeHtml(formatCategoryLabel(l.category))}</span></td>
+            <td class="num">${l.available_quantity} / ${l.total_quantity}</td>
+            <td>${escapeHtml(l.unit)}</td>
+            <td class="num">₹${l.transfer_price}</td>
+            <td>${escapeHtml(l.intended_recovery_pathway)}</td>
+            <td>${renderStatusBadge(l.status)}</td>
+            <td style="font-size: 0.8rem; max-width: 220px; color: var(--text-muted);">${escapeHtml(l.storage_handling_notes || 'Standard')}</td>
+          </tr>
+        `).join('');
+
+        animateValue(document.getElementById('stat-total-listed'), totalQty);
+      } catch (e) {
+        console.error(e);
+        overviewTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger);">Error loading listings: ${escapeHtml(e.message)}</td></tr>`;
+        allTbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger);">Error loading listings: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    async function loadProviderRequests() {
+      const tbody = document.getElementById('provider-requests-table');
+      const overviewTbody = document.getElementById('overview-requests-table');
+      const errBox = document.getElementById('provider-requests-error');
+      errBox.style.display = 'none';
+
+      const statusFilter = document.getElementById('provider-request-filter')?.value || 'all';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>';
+
+      try {
+        const res = await fetch('/api/provider/requests');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load requests');
+
+        providerRequestsCache = data.requests || [];
+        const pendingCount = providerRequestsCache.filter(r => r.status === 'Requested').length;
+
+        animateValue(document.getElementById('stat-pending-requests'), pendingCount);
+        const badge = document.getElementById('pending-req-badge');
+        if (pendingCount > 0) {
+          badge.innerText = pendingCount;
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        const pendingReqs = providerRequestsCache.filter(r => r.status === 'Requested');
+        if (pendingReqs.length === 0) {
+          overviewTbody.innerHTML = '<tr><td colspan="7"><div class="empty-state" style="padding: 1.5rem;"><div class="empty-state-title">No pending requests</div><div class="empty-state-desc" style="margin-bottom: 0;">Incoming buyer requests awaiting approval will appear here.</div></div></td></tr>';
+        } else {
+          overviewTbody.innerHTML = pendingReqs.slice(0, 5).map(r => `
+            <tr>
+              <td class="num"><strong>#${r.id}</strong></td>
+              <td><strong>${escapeHtml(r.listing_title)}</strong></td>
+              <td>${escapeHtml(r.buyer_org_name || r.buyer_name)}</td>
+              <td class="num">${r.requested_quantity} ${escapeHtml(r.unit)}</td>
+              <td>${escapeHtml(r.collection_type)}</td>
+              <td>${renderStatusBadge(r.status)}</td>
+              <td>
+                <div style="display: flex; gap: 0.4rem;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openActionModal(${r.id}, 'Accepted')">Accept</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="openActionModal(${r.id}, 'Rejected')">Reject</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        const filtered = statusFilter === 'all'
+          ? providerRequestsCache
+          : providerRequestsCache.filter(r => r.status === statusFilter);
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="empty-state-title">No requests match this filter</div><div class="empty-state-desc" style="margin-bottom: 0;">Try switching the status filter or check back once buyers submit requests.</div></div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(r => {
+          let actionsHtml = '<span style="font-size: 0.78rem; color: var(--text-muted);">No action needed</span>';
+          if (r.status === 'Requested') {
+            actionsHtml = `
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openActionModal(${r.id}, 'Accepted')">Accept</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openActionModal(${r.id}, 'Rejected')">Reject</button>
+              </div>
+            `;
+          } else if (r.status === 'Ready for Pickup' && r.collection_type === 'Self-Pickup') {
+            actionsHtml = `
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openActionModal(${r.id}, 'Completed')">Mark Completed</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openActionModal(${r.id}, 'Cancelled')">Cancel</button>
+              </div>
+            `;
+          } else if (r.status === 'Driver Needed') {
+            actionsHtml = `<button type="button" class="btn btn-secondary btn-sm" onclick="openActionModal(${r.id}, 'Cancelled')">Cancel</button>`;
+          }
+
+          const driverInfo = r.driver_name
+            ? `<div style="font-size: 0.76rem; color: var(--primary); margin-top: 0.15rem;">Driver: ${escapeHtml(r.driver_name)} (${escapeHtml(r.delivery_status || '')})</div>`
+            : '';
+
+          return `
+            <tr>
+              <td class="num">
+                <strong>#${r.id}</strong><br>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">${new Date(r.created_at).toLocaleDateString()}</span>
+              </td>
+              <td>
+                <strong>${escapeHtml(r.listing_title)}</strong><br>
+                <span class="badge badge-gray" style="margin-top: 0.2rem;">${escapeHtml(formatCategoryLabel(r.category))}</span>
+              </td>
+              <td>
+                <strong>${escapeHtml(r.buyer_org_name || r.buyer_name)}</strong><br>
+                <span style="font-size: 0.76rem; color: var(--text-muted);">${escapeHtml(formatRoleLabel(r.buyer_role))} · ${escapeHtml(r.buyer_city || '')}</span><br>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(r.buyer_phone || '')}</span>
+              </td>
+              <td class="num">
+                <strong>${r.requested_quantity} ${escapeHtml(r.unit)}</strong><br>
+                <span style="font-size: 0.78rem; color: var(--primary);">₹${r.disclosed_total.toFixed(2)}</span>
+              </td>
+              <td>
+                <span>${escapeHtml(r.collection_type)}</span>
+                ${driverInfo}
+              </td>
+              <td>${r.pickup_code ? `<code>${escapeHtml(r.pickup_code)}</code>` : '<span style="color: var(--text-muted); font-size: 0.78rem;">After acceptance</span>'}</td>
+              <td>
+                ${renderStatusBadge(r.status)}
+                ${renderStepProgress(r.status, r.collection_type)}
+              </td>
+              <td style="font-size: 0.8rem; max-width: 190px;">
+                ${r.buyer_notes ? `<div><strong>Buyer:</strong> ${escapeHtml(r.buyer_notes)}</div>` : ''}
+                ${r.provider_notes ? `<div><strong>You:</strong> ${escapeHtml(r.provider_notes)}</div>` : ''}
+                ${!r.buyer_notes && !r.provider_notes ? '<span style="color: var(--text-muted);">—</span>' : ''}
+              </td>
+              <td>${actionsHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        errBox.innerText = 'Could not load provider requests: ' + e.message;
+        errBox.style.display = 'block';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--danger);">Failed to load requests.</td></tr>';
+      }
+    }
+
+    function openActionModal(requestId, targetStatus) {
+      const req = providerRequestsCache.find(r => r.id === requestId);
+      if (!req) return;
+
+      document.getElementById('action-request-id').value = requestId;
+      document.getElementById('action-target-status').value = targetStatus;
+      document.getElementById('action-provider-notes').value = req.provider_notes || '';
+
+      const actionLabel = targetStatus === 'Accepted'
+        ? (req.collection_type === 'Delivery' ? 'Accept Request (Move to Driver Needed)' : 'Accept Request (Move to Ready for Pickup)')
+        : targetStatus === 'Rejected'
+          ? 'Reject Request & Restore Quantity'
+          : targetStatus === 'Completed'
+            ? 'Mark Self-Pickup Completed'
+            : 'Cancel Request & Restore Quantity';
+
+      document.getElementById('action-modal-title').innerText = actionLabel;
+      document.getElementById('action-modal-summary').innerHTML = `
+        <strong>Request #${req.id}</strong> — ${escapeHtml(req.listing_title)}<br>
+        Buyer: ${escapeHtml(req.buyer_org_name || req.buyer_name)} · Quantity: ${req.requested_quantity} ${escapeHtml(req.unit)} · Method: ${escapeHtml(req.collection_type)}
+      `;
+
+      const confirmBtn = document.getElementById('action-confirm-btn');
+      confirmBtn.innerText = targetStatus === 'Accepted' ? 'Accept Request' : targetStatus === 'Rejected' ? 'Reject Request' : targetStatus === 'Completed' ? 'Complete Order' : 'Confirm Cancel';
+      confirmBtn.className = (targetStatus === 'Rejected' || targetStatus === 'Cancelled') ? 'btn btn-danger-soft' : 'btn btn-primary';
+
+      document.getElementById('request-action-modal').classList.add('active');
+    }
+
+    function closeActionModal() {
+      document.getElementById('request-action-modal').classList.remove('active');
+    }
+
+    document.getElementById('request-action-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const requestId = document.getElementById('action-request-id').value;
+      const targetStatus = document.getElementById('action-target-status').value;
+      const providerNotes = document.getElementById('action-provider-notes').value.trim();
+      const confirmBtn = document.getElementById('action-confirm-btn');
+      confirmBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/requests/${requestId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: targetStatus, provider_notes: providerNotes })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showNotificationToast(data.error || 'Action failed.', 'error');
+          return;
+        }
+        closeActionModal();
+        showNotificationToast(data.message || 'Request updated.');
+        await Promise.all([loadProviderRequests(), loadListings(), loadAnalytics()]);
+      } catch (err) {
+        showNotificationToast('Network error: ' + err.message, 'error');
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    });
+
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/api/analytics/provider');
+        const data = await res.json();
+
+        animateValue(document.getElementById('stat-total-transferred'), data.total_quantity_redistributed || 0);
+        animateValue(document.getElementById('stat-revenue'), data.total_revenue_realized || 0, '₹', '', 0);
+
+        const pathways = data.pathways || {};
+        const labels = Object.keys(pathways);
+        const values = Object.values(pathways);
+
+        const summaryBox = document.getElementById('pathway-summary');
+        summaryBox.innerHTML = labels.length
+          ? labels.map(l => `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border-subtle);"><span>${escapeHtml(l)}</span><strong class="num">${pathways[l]} units</strong></div>`).join('')
+          : '<div class="empty-state" style="padding:1rem;"><div class="empty-state-title">No completed transfers yet</div><div class="empty-state-desc" style="margin-bottom:0;">Recovery pathway metrics populate once requests reach Completed status.</div></div>';
+
+        if (labels.length > 0) {
+          if (pathwayChartInstance) pathwayChartInstance.destroy();
+          const ctx = document.getElementById('pathwayChart').getContext('2d');
+          pathwayChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: labels,
+              datasets: [{
+                data: values,
+                backgroundColor: ['#2E6F40', '#D99B26', '#5F9469', '#B9821B', '#8A9684'],
+                borderColor: '#FFFFFF',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              animation: { duration: 550, easing: 'easeOutQuart' },
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, color: '#363F36' } } }
+            }
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadForecast() {
+      try {
+        const res = await fetch('/api/ml/forecast');
+        const data = await res.json();
+        const preds = data.predictions || [];
+
+        const tbody = document.getElementById('forecast-table');
+        tbody.innerHTML = preds.map(p => `
+          <tr>
+            <td>
+              <strong>${escapeHtml(p.item_name)}</strong><br>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(p.category)} · ₹${p.price}</span>
+            </td>
+            <td class="num">${p.recent_lag1}</td>
+            <td class="num" style="font-weight: 600; color: var(--highlight-text);">${p.predicted_demand}</td>
+            <td class="num">+${p.safety_buffer_pct}%</td>
+            <td class="num" style="font-weight: 700; color: var(--primary);">${p.suggested_preparation}</td>
+          </tr>
+        `).join('');
+
+        if (preds.length > 0) {
+          document.getElementById('stat-suggested-prep').innerText = `${preds[0].suggested_preparation} ${preds[0].item_name.split(' ')[0]}`;
+        }
+
+        const metrics = data.metadata || {};
+        document.getElementById('ml-metrics-banner').innerText = `Random Forest — MAE: ${metrics.random_forest?.mae || 0.0}, RMSE: ${metrics.random_forest?.rmse || 0.0}  |  Baseline (Lag-7) — MAE: ${metrics.baseline_lag7?.mae || 0.0}, RMSE: ${metrics.baseline_lag7?.rmse || 0.0}`;
+
+        if (forecastChartInstance) forecastChartInstance.destroy();
+        const ctx = document.getElementById('forecastChart').getContext('2d');
+        forecastChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: preds.map(p => p.item_name.split(' ').slice(0, 2).join(' ')),
+            datasets: [
+              { label: 'Predicted Demand', data: preds.map(p => p.predicted_demand), backgroundColor: '#D99B26', borderRadius: 3 },
+              { label: 'Suggested Prep (+Buffer)', data: preds.map(p => p.suggested_preparation), backgroundColor: '#2E6F40', borderRadius: 3 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 550, easing: 'easeOutQuart' },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, grid: { color: '#EAE8E0' } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, color: '#363F36' } } }
+          }
+        });
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function triggerRetrain() {
+      const btn = document.getElementById('retrain-btn');
+      btn.disabled = true;
+      btn.innerText = 'Retraining...';
+      try {
+        await fetch('/api/ml/train', { method: 'POST' });
+        await loadForecast();
+        showNotificationToast("Demand models retrained successfully.");
+      } catch (e) {
+        showNotificationToast("Retrain failed: " + e.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Retrain Models';
+      }
+    }
+
+    document.getElementById('create-listing-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('create-listing-btn');
+      btn.disabled = true;
+
+      const payload = {
+        category: document.getElementById('listing-category').value,
+        title: document.getElementById('listing-title').value,
+        quantity: parseFloat(document.getElementById('listing-qty').value),
+        unit: document.getElementById('listing-unit').value,
+        transfer_price: parseFloat(document.getElementById('listing-price').value),
+        pickup_deadline: document.getElementById('listing-deadline').value,
+        intended_recovery_pathway: document.getElementById('listing-pathway').value,
+        storage_handling_notes: document.getElementById('listing-storage').value,
+        eligibility_confirmed: document.getElementById('eligibility-confirmed').checked ? 1 : 0
+      };
+
+      try {
+        const res = await fetch('/api/listings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showNotificationToast(data.error || 'Error creating listing.', 'error');
+          return;
+        }
+        closeCreateModal();
+        document.getElementById('create-listing-form').reset();
+        const d = new Date();
+        d.setHours(d.getHours() + 24);
+        document.getElementById('listing-deadline').value = d.toISOString().slice(0, 16);
+        showNotificationToast("Food listing successfully published!");
+        await Promise.all([loadListings(), loadAnalytics()]);
+      } catch (err) {
+        showNotificationToast("Failed to create listing: " + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.onload = initProviderDashboard;
+  </script>
+</body>
+</html>

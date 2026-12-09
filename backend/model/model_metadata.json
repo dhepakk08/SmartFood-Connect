@@ -1,0 +1,32 @@
+{
+  "model_type": "RandomForestRegressor",
+  "trained_date": "2026-12-09T10:36:04.961551",
+  "train_samples": 450,
+  "test_samples": 115,
+  "feature_columns": [
+    "day_of_week",
+    "price",
+    "is_weekend",
+    "is_holiday",
+    "promotion",
+    "lag_1",
+    "lag_7",
+    "rolling_mean_7",
+    "rolling_mean_30"
+  ],
+  "evaluation_metrics": {
+    "baseline_lag7": {
+      "mae": 7.59,
+      "rmse": 10.36
+    },
+    "linear_regression": {
+      "mae": 5.43,
+      "rmse": 7.13
+    },
+    "random_forest": {
+      "mae": 5.83,
+      "rmse": 7.88
+    }
+  },
+  "disclaimer": "Metrics calculated on synthetic demonstration dataset. Do not represent real restaurant transaction accuracy."
+}

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Food Connect | Surplus Food Redistribution &amp; Circular Recovery</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Academic and Synthetic Data Disclaimer -->
+  <div class="disclaimer-banner">
+    <strong>Academic Capstone Prototype:</strong> Demonstration records, listings, and restaurant sales are synthetically generated. No real-world operational savings or live payment processing are claimed.
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <a href="/" class="nav-brand">
+      <span class="nav-brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </span>
+      <span>Smart Food Connect</span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        <li><a href="#how-it-works">Workflow</a></li>
+        <li><a href="#streams">Food Streams</a></li>
+        <li><a href="#roles">Participants</a></li>
+        <li><a href="#analytics-preview">Analytics</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/login.html" class="btn btn-outline">Sign In</a>
+      <a href="/register.html" class="btn btn-primary">Get Started</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section style="padding: 3.75rem 1.5rem 3rem; max-width: 960px; margin: 0 auto; text-align: center; animation: fadeSlideIn 0.28s ease-out;">
+    <span class="badge badge-yellow" style="margin-bottom: 1rem;">Surplus Redistribution &amp; Circular Recovery</span>
+    <h1 style="font-size: clamp(1.95rem, 4vw, 2.75rem); font-weight: 800; line-height: 1.18; color: var(--text-main); letter-spacing: -0.025em; margin-bottom: 1rem;">
+      Move Surplus Food to Its <span style="color: var(--primary);">Next Best Use.</span>
+    </h1>
+    <p style="font-size: 1.03rem; color: var(--text-body); max-width: 680px; margin: 0 auto 1.85rem; line-height: 1.6;">
+      A practical coordination platform connecting restaurants, bulk kitchens, NGOs, farms, recovery processors, and delivery drivers with strict stream separation and demand forecasting.
+    </p>
+    <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="/login.html" class="btn btn-primary" style="padding: 0.65rem 1.4rem;">Explore Platform Demo</a>
+      <a href="/register.html" class="btn btn-highlight" style="padding: 0.65rem 1.4rem;">Register Organization</a>
+    </div>
+  </section>
+
+  <!-- Live Prototype Metrics Strip -->
+  <section id="analytics-preview" style="background: var(--card-bg); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 1.6rem 1.5rem;">
+    <div style="max-width: 1080px; margin: 0 auto;">
+      <div class="stats-grid" style="margin-bottom: 0;">
+        <div class="stat-card">
+          <div class="label">Active Listings</div>
+          <div class="value" style="color: var(--primary);" id="stat-listings">—</div>
+          <div class="meta">Synthetic demonstration catalog</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Registered Providers</div>
+          <div class="value" style="color: var(--highlight-text);" id="stat-providers">—</div>
+          <div class="meta">Restaurants &amp; bulk kitchens</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Verified Transfers</div>
+          <div class="value" style="color: var(--primary);" id="stat-transfers">—</div>
+          <div class="meta">Two-factor handoff completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Driver Credits Issued</div>
+          <div class="value" style="color: var(--highlight-text);" id="stat-credits">—</div>
+          <div class="meta">Post-delivery ledger entries</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Food Streams Section -->
+  <section id="streams" style="padding: 3.25rem 1.5rem; max-width: 1080px; margin: 0 auto;">
+    <div style="margin-bottom: 1.75rem;">
+      <h2 style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">Separated Food &amp; Recovery Streams</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Each stream is routed strictly to eligible recipients with provider handling confirmation.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card card-interactive" style="border-top: 3px solid var(--primary); margin-bottom: 0;">
+        <div style="width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.8rem;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        </div>
+        <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 0.35rem;">Human-Edible Surplus</h3>
+        <p style="color: var(--text-body); font-size: 0.86rem;">
+          Prepared surplus meals from restaurants and bulk messes routed exclusively to verified NGOs and shelters at provider-set affordable transfer prices.
+        </p>
+      </div>
+
+      <div class="card card-interactive" style="border-top: 3px solid var(--highlight); margin-bottom: 0;">
+        <div style="width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--highlight-soft); border: 1px solid var(--highlight-border); color: var(--highlight-text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.8rem;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </div>
+        <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 0.35rem;">Animal Feed &amp; Organic Residuals</h3>
+        <p style="color: var(--text-body); font-size: 0.86rem;">
+          Pre-consumer kitchen trimmings and segregated organic scraps routed to certified livestock feed farms, composting units, and biogas facilities.
+        </p>
+      </div>
+
+      <div class="card card-interactive" style="border-top: 3px solid var(--primary-light); margin-bottom: 0;">
+        <div style="width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.8rem;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 0.35rem;">Segregated Used Cooking Oil</h3>
+        <p style="color: var(--text-body); font-size: 0.86rem;">
+          Kept separate from food and general organics for collection by verified biodiesel processors for clean fuel conversion.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Animated Circular Redistribution Flow + Participants -->
+  <section id="how-it-works" style="background: var(--card-bg); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 3.25rem 1.5rem;">
+    <div style="max-width: 1080px; margin: 0 auto;">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">End-to-End Platform Workflow</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Atomic quantity reservation, provider review, and two-code courier handoff.</p>
+      </div>
+
+      <!-- Animated Routing Flow Visual -->
+      <div class="card" style="background: var(--bg-main); margin-bottom: 1.5rem; padding: 1.1rem 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Live Redistribution Pipeline</span>
+          <span class="badge badge-green"><span class="status-dot status-dot-pulse" aria-hidden="true"></span>Role-Verified Flow</span>
+        </div>
+        <svg viewBox="0 0 920 96" width="100%" height="88" role="img" aria-label="Surplus food routing flow from provider to recovery partner" style="display: block;">
+          <!-- Animated dashed path -->
+          <line x1="110" y1="48" x2="810" y2="48" stroke="#C5DEC8" stroke-width="3" />
+          <line x1="110" y1="48" x2="810" y2="48" stroke="#2E6F40" stroke-width="2.5" class="flow-connector" />
+
+          <!-- Node 1 -->
+          <rect x="20" y="18" width="160" height="60" rx="6" fill="#FFFFFF" stroke="#C5DEC8" stroke-width="1.5" />
+          <circle cx="42" cy="48" r="7" fill="#2E6F40" />
+          <text x="58" y="44" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1E241E">1. List Surplus</text>
+          <text x="58" y="60" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#626B60">Kitchens &amp; Messes</text>
+
+          <!-- Node 2 -->
+          <rect x="260" y="18" width="165" height="60" rx="6" fill="#FFFFFF" stroke="#EDD494" stroke-width="1.5" />
+          <circle cx="282" cy="48" r="7" fill="#D99B26" />
+          <text x="298" y="44" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1E241E">2. Reserve &amp; Review</text>
+          <text x="298" y="60" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#626B60">Provider Approval</text>
+
+          <!-- Node 3 -->
+          <rect x="505" y="18" width="165" height="60" rx="6" fill="#FFFFFF" stroke="#EDD494" stroke-width="1.5" />
+          <circle cx="527" cy="48" r="7" fill="#D99B26" />
+          <text x="543" y="44" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1E241E">3. Verified Dispatch</text>
+          <text x="543" y="60" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#626B60">2-Code Driver Handoff</text>
+
+          <!-- Node 4 -->
+          <rect x="745" y="18" width="155" height="60" rx="6" fill="#EEF5EE" stroke="#2E6F40" stroke-width="1.5" />
+          <circle cx="767" cy="48" r="7" fill="#2E6F40" />
+          <text x="783" y="44" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1E241E">4. Next Best Use</text>
+          <text x="783" y="60" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#245832">NGOs, Farms &amp; Fuel</text>
+        </svg>
+      </div>
+
+      <div class="grid-5" id="roles">
+        <div class="card card-interactive" style="margin-bottom: 0; padding: 1rem;">
+          <span class="badge badge-green" style="margin-bottom: 0.5rem;">1. List</span>
+          <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem;">Food Providers</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Restaurants &amp; bulk messes publish categorized surplus and review incoming requests.</p>
+        </div>
+        <div class="card card-interactive" style="margin-bottom: 0; padding: 1rem;">
+          <span class="badge badge-yellow" style="margin-bottom: 0.5rem;">2. Request</span>
+          <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem;">NGOs &amp; Buyers</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Reserve eligible quantities with full price &amp; fee disclosure before confirmation.</p>
+        </div>
+        <div class="card card-interactive" style="margin-bottom: 0; padding: 1rem;">
+          <span class="badge badge-yellow" style="margin-bottom: 0.5rem;">3. Approve</span>
+          <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem;">Provider Check</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Accept moves orders to Driver Needed or Ready for Pickup; Reject restores stock.</p>
+        </div>
+        <div class="card card-interactive" style="margin-bottom: 0; padding: 1rem;">
+          <span class="badge badge-green" style="margin-bottom: 0.5rem;">4. Deliver</span>
+          <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem;">Drivers</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Claim open deliveries, verify pickup &amp; handoff codes, and earn ledger credits.</p>
+        </div>
+        <div class="card card-interactive" style="margin-bottom: 0; padding: 1rem;">
+          <span class="badge badge-gray" style="margin-bottom: 0.5rem;">5. Monitor</span>
+          <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem;">Administrators</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Verify accounts, monitor platform requests, and export CSV/PDF audit reports.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prevention ML & Demo Accounts -->
+  <section style="padding: 3.25rem 1.5rem; max-width: 1080px; margin: 0 auto;">
+    <div class="grid-2" style="align-items: start;">
+      <div class="card" style="margin-bottom: 0;">
+        <span class="badge badge-yellow" style="margin-bottom: 0.75rem;">Restaurant Prevention Module</span>
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.6rem;">Next-Day Demand Forecasting</h2>
+        <p style="color: var(--text-body); font-size: 0.87rem; margin-bottom: 0.95rem;">
+          Participating restaurants receive item-level next-day demand estimates using a Scikit-Learn Random Forest Regressor and Linear Regression baseline trained on a chronological split of synthetic sales records.
+        </p>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.4rem; color: var(--text-body); font-size: 0.83rem;">
+          <li>• Lag-1, Lag-7, 7-day, and 30-day rolling sales computed without future leakage</li>
+          <li>• Transparent MAE &amp; RMSE comparison against 7-day baseline</li>
+          <li>• Preparation suggestions with configurable safety buffer</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-header" style="margin-bottom: 0.75rem;">
+          <span>Demonstration Accounts</span>
+          <a href="/login.html" class="btn btn-sm btn-primary">Open Sign In</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Email</th>
+                <th>Password</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Restaurant</td><td><code>greenleaf@restaurant.com</code></td><td><code>ProviderPassword123!</code></td></tr>
+              <tr><td>Bulk Mess</td><td><code>mess@university.edu</code></td><td><code>ProviderPassword123!</code></td></tr>
+              <tr><td>NGO / Shelter</td><td><code>hope@shelter.org</code></td><td><code>ShelterPassword123!</code></td></tr>
+              <tr><td>Secondary Buyer</td><td><code>ecobio@renewables.com</code></td><td><code>BuyerPassword123!</code></td></tr>
+              <tr><td>Driver</td><td><code>ramesh@driver.com</code></td><td><code>DriverPassword123!</code></td></tr>
+              <tr><td>Administrator</td><td><code>admin@smartfood.edu</code></td><td><code>AdminPassword123!</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background: var(--card-bg); border-top: 1px solid var(--border-color); padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
+    <p style="margin-bottom: 0.2rem;"><strong style="color: var(--text-main);">Smart Food Connect</strong> &copy; 2026 Academic Capstone Project</p>
+    <p>All operational metrics and restaurant observations are synthetic demonstration records.</p>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    fetch('/api/analytics/platform')
+      .then(res => res.json())
+      .then(data => {
+        if (data.listings) animateValue(document.getElementById('stat-listings'), data.listings.total_count);
+        if (data.users) animateValue(document.getElementById('stat-providers'), data.users.providers);
+        if (data.transfers) animateValue(document.getElementById('stat-transfers'), data.transfers.completed_transfers);
+        if (data.driver_credits) animateValue(document.getElementById('stat-credits'), data.driver_credits.total_issued, '', '', 1);
+      })
+      .catch(e => console.log('Stats load note:', e));
+  </script>
+</body>
+</html>
